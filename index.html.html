@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No Seas NPC del Bullying</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+
+  :root {
+    --pink: #ff6eb4;
+    --pink-light: #ffb3d9;
+    --pink-dark: #cc3d8a;
+    --cyan: #00e5ff;
+    --cyan-dark: #00b8cc;
+    --purple: #b44fff;
+    --yellow: #ffe066;
+    --red: #ff4757;
+    --green: #2ed573;
+    --bg: #1a0a2e;
+    --bg2: #2d1457;
+    --bg3: #3d1f6b;
+    --text: #fff0f8;
+    --pixel: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* Pixel grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,110,180,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,110,180,0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: white;
+    animation: twinkle 2s infinite alternate;
+  }
+
+  @keyframes twinkle {
+    from { opacity: 0.1; }
+    to { opacity: 0.9; }
+  }
+
+  #game {
+    position: relative;
+    z-index: 1;
+    width: min(700px, 96vw);
+    margin: 20px auto;
+  }
+
+  /* === SCREEN BASE === */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === PIXEL PANEL === */
+  .panel {
+    background: var(--bg2);
+    border: 4px solid var(--pink);
+    box-shadow:
+      0 0 0 4px var(--bg),
+      8px 8px 0 rgba(0,0,0,0.5),
+      0 0 30px rgba(255,110,180,0.2);
+    padding: 24px;
+    width: 100%;
+    image-rendering: pixelated;
+  }
+
+  .panel-purple {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 4px var(--bg), 8px 8px 0 rgba(0,0,0,0.5), 0 0 30px rgba(180,79,255,0.2);
+  }
+
+  .panel-cyan {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 4px var(--bg), 8px 8px 0 rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.2);
+  }
+
+  .panel-yellow {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 4px var(--bg), 8px 8px 0 rgba(0,0,0,0.5), 0 0 30px rgba(255,224,102,0.15);
+  }
+
+  /* === TITLE === */
+  .title-main {
+    font-size: clamp(14px, 3vw, 20px);
+    color: var(--pink);
+    text-shadow: 4px 4px 0 var(--pink-dark), 0 0 20px var(--pink);
+    text-align: center;
+    line-height: 1.6;
+    letter-spacing: 1px;
+    animation: glitch 4s infinite;
+  }
+
+  @keyframes glitch {
+    0%, 90%, 100% { text-shadow: 4px 4px 0 var(--pink-dark), 0 0 20px var(--pink); transform: none; }
+    91% { text-shadow: -2px 2px 0 var(--cyan), 4px -2px 0 var(--pink-dark); transform: translateX(2px); }
+    92% { text-shadow: 2px -2px 0 var(--purple), -4px 2px 0 var(--yellow); transform: translateX(-2px); }
+    93% { text-shadow: 4px 4px 0 var(--pink-dark), 0 0 20px var(--pink); transform: none; }
+  }
+
+  .subtitle {
+    font-family: 'VT323', monospace;
+    font-size: clamp(16px, 3vw, 22px);
+    color: var(--cyan);
+    text-align: center;
+    text-shadow: 0 0 10px var(--cyan);
+    letter-spacing: 2px;
+  }
+
+  /* === SPRITES (CSS pixel art) === */
+  .sprite-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+
+  .sprite {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sprite-name {
+    font-size: 8px;
+    color: var(--cyan);
+  }
+
+  /* Pixel art sprites using box-shadow technique */
+  .pixel-char {
+    width: 8px;
+    height: 8px;
+    image-rendering: pixelated;
+    transform: scale(4);
+    transform-origin: top center;
+    margin-bottom: 28px;
+  }
+
+  /* Player character - pink */
+  .char-player {
+    background: var(--pink);
+    box-shadow:
+      0px -8px 0 var(--pink),
+      -8px 0 0 var(--pink), 8px 0 0 var(--pink),
+      -8px 8px 0 var(--pink-light), 0px 8px 0 var(--pink-light), 8px 8px 0 var(--pink-light),
+      0px 16px 0 var(--pink),
+      -8px 24px 0 var(--pink), 8px 24px 0 var(--pink);
+  }
+
+  /* Troll character - red */
+  .char-troll {
+    background: var(--red);
+    box-shadow:
+      0px -8px 0 var(--red),
+      -8px 0 0 var(--red), 8px 0 0 var(--red),
+      -8px 8px 0 #ff8800, 0px 8px 0 #ff8800, 8px 8px 0 #ff8800,
+      0px 16px 0 var(--red),
+      -8px 24px 0 var(--red), 8px 24px 0 var(--red);
+  }
+
+  /* Mod character - cyan */
+  .char-mod {
+    background: var(--cyan);
+    box-shadow:
+      0px -8px 0 var(--cyan),
+      -8px 0 0 var(--cyan), 8px 0 0 var(--cyan),
+      -8px 8px 0 white, 0px 8px 0 white, 8px 8px 0 white,
+      0px 16px 0 var(--cyan),
+      -8px 24px 0 var(--cyan), 8px 24px 0 var(--cyan);
+  }
+
+  /* === HUD === */
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 4px solid var(--bg3);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .lives {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .heart {
+    font-size: 18px;
+    filter: drop-shadow(0 0 6px var(--red));
+    transition: all 0.3s;
+  }
+
+  .heart.lost {
+    filter: grayscale(1) opacity(0.3);
+    transform: scale(0.8);
+  }
+
+  .level-badge {
+    font-size: 9px;
+    background: var(--purple);
+    padding: 6px 10px;
+    border: 2px solid var(--text);
+    color: white;
+  }
+
+  .score-display {
+    font-size: 9px;
+    color: var(--yellow);
+    text-shadow: 0 0 8px var(--yellow);
+  }
+
+  /* === CHAT WINDOW === */
+  .chat-window {
+    background: #0d0020;
+    border: 3px solid var(--bg3);
+    padding: 12px;
+    width: 100%;
+    min-height: 80px;
+    font-family: 'VT323', monospace;
+    font-size: clamp(15px, 2.5vw, 20px);
+    line-height: 1.5;
+  }
+
+  .chat-msg {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--bg3);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .chat-user {
+    font-weight: bold;
+    min-width: 80px;
+    font-size: clamp(13px, 2vw, 17px);
+  }
+
+  .chat-text { flex: 1; }
+
+  .user-pink { color: var(--pink); }
+  .user-red { color: var(--red); }
+  .user-cyan { color: var(--cyan); }
+  .user-yellow { color: var(--yellow); }
+  .user-purple { color: var(--purple); }
+  .user-green { color: var(--green); }
+
+  /* === SITUATION BOX === */
+  .situation-box {
+    background: var(--bg3);
+    border-left: 6px solid var(--yellow);
+    padding: 14px 16px;
+    width: 100%;
+    font-family: 'VT323', monospace;
+    font-size: clamp(15px, 2.5vw, 19px);
+    line-height: 1.5;
+    color: var(--yellow);
+  }
+
+  .situation-label {
+    font-size: 9px;
+    color: var(--yellow);
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  /* === OPTIONS === */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .option-btn {
+    background: var(--bg);
+    border: 3px solid var(--bg3);
+    color: var(--text);
+    padding: 14px 16px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(7px, 1.5vw, 10px);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.6;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: var(--bg3);
+    border-color: var(--pink);
+    transform: translateX(4px);
+    box-shadow: -4px 0 0 var(--pink);
+  }
+
+  .option-btn:active:not(:disabled) { transform: translateX(2px); }
+
+  .option-letter {
+    background: var(--bg3);
+    color: var(--cyan);
+    padding: 4px 8px;
+    font-size: 11px;
+    min-width: 28px;
+    text-align: center;
+    border: 2px solid var(--cyan);
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    background: rgba(46,213,115,0.2);
+    border-color: var(--green);
+    box-shadow: 0 0 15px rgba(46,213,115,0.3);
+  }
+
+  .option-btn.wrong {
+    background: rgba(255,71,87,0.2);
+    border-color: var(--red);
+    box-shadow: 0 0 15px rgba(255,71,87,0.3);
+  }
+
+  .option-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+
+  /* === FEEDBACK === */
+  .feedback-box {
+    width: 100%;
+    padding: 16px;
+    font-family: 'VT323', monospace;
+    font-size: clamp(16px, 2.5vw, 20px);
+    line-height: 1.5;
+    border: 3px solid;
+    display: none;
+  }
+
+  .feedback-box.show { display: block; animation: fadeIn 0.3s ease; }
+
+  .feedback-box.correct-fb {
+    background: rgba(46,213,115,0.15);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .feedback-box.wrong-fb {
+    background: rgba(255,71,87,0.15);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* === BUTTONS === */
+  .btn {
+    background: var(--pink-dark);
+    border: none;
+    border-bottom: 6px solid #880044;
+    color: white;
+    padding: 14px 24px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(8px, 1.8vw, 12px);
+    cursor: pointer;
+    transition: all 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn:hover { background: var(--pink); filter: brightness(1.1); }
+  .btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+
+  .btn-cyan {
+    background: var(--cyan-dark);
+    border-bottom-color: #006677;
+  }
+  .btn-cyan:hover { background: var(--cyan); color: #000; }
+
+  .btn-purple {
+    background: #7a1fbf;
+    border-bottom-color: #4a0080;
+  }
+  .btn-purple:hover { background: var(--purple); }
+
+  .btn-green {
+    background: #1a9944;
+    border-bottom-color: #0d5522;
+  }
+  .btn-green:hover { background: var(--green); color: #000; }
+
+  /* === PROGRESS BAR === */
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    background: var(--bg);
+    border: 2px solid var(--bg3);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    transition: width 0.5s ease;
+    box-shadow: 0 0 8px var(--pink);
+  }
+
+  /* === MEME POPUP === */
+  .meme-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg2);
+    border: 6px solid var(--yellow);
+    padding: 24px;
+    z-index: 100;
+    text-align: center;
+    max-width: 320px;
+    width: 90%;
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: none;
+  }
+
+  .meme-popup.show { display: block; }
+
+  @keyframes popIn {
+    from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  .meme-emoji { font-size: 48px; margin-bottom: 12px; }
+
+  .meme-text {
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    color: var(--yellow);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 99;
+    display: none;
+  }
+  .overlay.show { display: block; }
+
+  /* === LEVEL TITLE === */
+  .level-title {
+    font-size: clamp(11px, 2.5vw, 16px);
+    color: var(--cyan);
+    text-shadow: 3px 3px 0 var(--cyan-dark), 0 0 15px var(--cyan);
+    text-align: center;
+  }
+
+  .level-desc {
+    font-family: 'VT323', monospace;
+    font-size: clamp(15px, 2.5vw, 20px);
+    color: var(--text);
+    text-align: center;
+    line-height: 1.5;
+    opacity: 0.8;
+  }
+
+  /* === SCROLLBAR === */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--pink-dark); }
+
+  /* === GAME OVER / WIN === */
+  .big-emoji {
+    font-size: 64px;
+    text-align: center;
+    filter: drop-shadow(0 0 20px var(--pink));
+    animation: bounce 1s infinite alternate;
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+  }
+
+  .final-msg {
+    font-family: 'VT323', monospace;
+    font-size: clamp(18px, 3vw, 26px);
+    text-align: center;
+    line-height: 1.5;
+    color: var(--cyan);
+  }
+
+  /* === TYPEWRITER === */
+  .typewriter {
+    overflow: hidden;
+    border-right: 3px solid var(--cyan);
+    white-space: nowrap;
+    animation: typing 2s steps(40) forwards, blink 0.5s step-end infinite alternate;
+    max-width: 100%;
+  }
+
+  @keyframes typing {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  @keyframes blink {
+    from { border-color: var(--cyan); }
+    to { border-color: transparent; }
+  }
+
+  .tip-box {
+    background: rgba(0,229,255,0.08);
+    border: 2px solid var(--cyan);
+    padding: 12px 16px;
+    width: 100%;
+    font-family: 'VT323', monospace;
+    font-size: clamp(14px, 2.5vw, 18px);
+    color: var(--cyan);
+    line-height: 1.5;
+  }
+
+  .q-counter {
+    font-size: 9px;
+    color: var(--purple);
+    text-align: center;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    background: var(--pink-dark);
+    font-size: 8px;
+    margin-bottom: 4px;
+  }
+
+  @media (max-width: 480px) {
+    .panel { padding: 14px; }
+    .option-btn { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars BG -->
+<div class="stars" id="stars"></div>
+
+<!-- Meme popup overlay -->
+<div class="overlay" id="overlay"></div>
+<div class="meme-popup" id="memePopup">
+  <div class="meme-emoji" id="memeEmoji">😂</div>
+  <div class="meme-text" id="memeText"></div>
+  <button class="btn btn-cyan" onclick="closeMeme()">OK, ENTENDÍ</button>
+</div>
+
+<div id="game">
+
+  <!-- ══════════════════════════════════════════
+       SCREEN: TITLE
+  ══════════════════════════════════════════ -->
+  <div class="screen active" id="screen-title">
+    <div class="panel" style="text-align:center; padding: 32px 24px;">
+      <div style="font-size:10px; color: var(--purple); margin-bottom:16px; letter-spacing:3px;">▶ PRESIONA START ◀</div>
+      <h1 class="title-main">NO SEAS NPC<br>DEL BULLYING</h1>
+      <div style="margin: 20px 0; font-size: 36px;">💾</div>
+      <p class="subtitle">MemeNet está en peligro...</p>
+      <p style="font-family:'VT323',monospace; font-size:16px; color: var(--text); opacity:0.7; margin:12px 0 20px; line-height:1.5;">
+        El virus TROLL.EXE se está expandiendo.<br>
+        ¿Puedes detenerlo tomando buenas decisiones?
+      </p>
+      <div class="sprite-container" style="margin: 16px 0;">
+        <div class="sprite">
+          <div class="pixel-char char-player"></div>
+          <div class="sprite-name">TÚ</div>
+        </div>
+        <div class="sprite" style="opacity:0.5;">
+          <div class="pixel-char char-troll"></div>
+          <div class="sprite-name">TROLL.EXE</div>
+        </div>
+        <div class="sprite">
+          <div class="pixel-char char-mod"></div>
+          <div class="sprite-name">MOD</div>
+        </div>
+      </div>
+      <button class="btn" onclick="startGame()" style="margin-top:8px; font-size:11px; padding:16px 32px;">
+        ▶ INICIAR JUEGO
+      </button>
+      <p style="font-size:7px; color:var(--pink-light); margin-top:16px; opacity:0.6;">3 niveles · 15 preguntas · 3 vidas</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN: LEVEL INTRO
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-level">
+    <div class="hud" id="hud-level">
+      <div class="lives" id="lives-level"></div>
+      <div class="score-display" id="score-level"></div>
+    </div>
+    <div class="panel panel-purple" style="text-align:center; padding:28px;">
+      <div class="tag" id="level-tag">NIVEL 1</div>
+      <br><br>
+      <h2 class="level-title" id="level-title-text"></h2>
+      <br>
+      <p class="level-desc" id="level-desc-text"></p>
+      <br>
+      <div style="font-size:36px;" id="level-emoji">💬</div>
+      <br>
+      <div class="tip-box" id="level-tip"></div>
+      <br>
+      <button class="btn btn-cyan" onclick="startLevel()">▶ ENTRAR AL NIVEL</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN: QUESTION
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-question">
+    <div class="hud">
+      <div class="lives" id="lives-q"></div>
+      <div class="level-badge" id="level-badge-q">NIVEL 1</div>
+      <div class="score-display" id="score-q">SCORE: 0</div>
+    </div>
+
+    <div class="q-counter" id="q-counter">Pregunta 1/5</div>
+
+    <div class="progress-track" style="width:100%;">
+      <div class="progress-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <div class="panel">
+      <div class="chat-window" id="chat-display"></div>
+    </div>
+
+    <div class="panel panel-yellow">
+      <div class="situation-label">⚠ SITUACIÓN:</div>
+      <div class="situation-box" id="situation-text"></div>
+      <br>
+      <div id="options-container" class="options"></div>
+      <div class="feedback-box" id="feedback-box"></div>
+      <br>
+      <button class="btn btn-cyan" id="next-btn" onclick="nextQuestion()" style="display:none; width:100%;">
+        SIGUIENTE ▶
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN: GAME OVER
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-gameover">
+    <div class="panel" style="text-align:center; padding:32px;">
+      <div class="big-emoji">💀</div>
+      <br>
+      <h2 class="title-main" style="color:var(--red); font-size:16px;">GAME OVER</h2>
+      <br>
+      <p class="final-msg" style="color:var(--red);">
+        TROLL.EXE se expandió...<br>
+        ¡Inténtalo de nuevo!
+      </p>
+      <br>
+      <div class="tip-box">
+        💡 Recuerda: ante el cyberbullying,<br>
+        siempre <strong>reporta, bloquea y pide ayuda</strong>.
+      </div>
+      <br>
+      <button class="btn" onclick="resetGame()">🔄 REINTENTAR</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SCREEN: WIN
+  ══════════════════════════════════════════ -->
+  <div class="screen" id="screen-win">
+    <div class="panel panel-cyan" style="text-align:center; padding:32px;">
+      <div class="big-emoji">🏆</div>
+      <br>
+      <h2 class="title-main" style="color:var(--green);">¡TROLL.EXE<br>ELIMINADO!</h2>
+      <br>
+      <p class="final-msg">
+        ¡Lo lograste! MemeNet está a salvo. 🎉
+      </p>
+      <br>
+      <div style="font-size:13px; font-family:'VT323',monospace; color:var(--yellow); background:var(--bg); padding:16px; line-height:1.8; text-align:left;">
+        <div id="final-score-display"></div>
+      </div>
+      <br>
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <p style="font-family:'VT323',monospace; font-size:20px; color:var(--cyan); line-height:1.5;">
+          "Internet mejora cuando<br>no eres parte del bullying."
+        </p>
+        <div style="font-size:10px; color:var(--pink-light); margin-top:8px;">
+          ✔ Reconoce el cyberbullying<br>
+          ✔ No participes en humillaciones<br>
+          ✔ Reporta, bloquea y pide ayuda
+        </div>
+      </div>
+      <br>
+      <button class="btn btn-green" onclick="resetGame()">▶ JUGAR DE NUEVO</button>
+    </div>
+  </div>
+
+</div><!-- end #game -->
+
+<script>
+// ═══════════════════════════════════════════════
+// GAME DATA
+// ═══════════════════════════════════════════════
+
+const LEVELS = [
+  {
+    id: 1,
+    name: "NIVEL 1 — CHAT ESCOLAR",
+    emoji: "💬",
+    desc: "Situaciones básicas en el chat del grupo escolar.\nAprende qué es broma inofensiva y qué ya es bullying.",
+    tip: "🧠 MOD dice: No toda broma es gracious para quien la recibe. Si alguien se siente mal, ya no es solo una broma.",
+    tag: "NIVEL 1"
+  },
+  {
+    id: 2,
+    name: "NIVEL 2 — REDES SOCIALES",
+    emoji: "📱",
+    desc: "Las situaciones se complican. Aparecen comentarios ofensivos,\nhumillaciones públicas y fotos sin permiso.",
+    tip: "🧠 MOD dice: Publicar fotos de alguien sin su permiso puede ser ilegal. Siempre pide consentimiento.",
+    tag: "NIVEL 2"
+  },
+  {
+    id: 3,
+    name: "NIVEL 3 — MUNDO TROLL",
+    emoji: "👾",
+    desc: "¡TROLL.EXE apareció! Presión de grupo, memes virales\nhumillantes y cuentas falsas. ¡El nivel más difícil!",
+    tip: "🧠 MOD dice: Si todo el mundo lo hace, ¿eso lo hace correcto? Un NPC sigue al grupo. TÚ puedes pensar.",
+    tag: "NIVEL 3 ⚠"
+  }
+];
+
+const QUESTIONS = [
+  // NIVEL 1 — Chat Escolar (5 preguntas)
+  {
+    level: 1,
+    chat: [
+      { user: "PixelGirl99", color: "user-pink", text: "jajaja miren esta foto de Luis en la fiesta 😂" },
+      { user: "ShadowByte", color: "user-red", text: "LMAO se ve horrible, qué cringe bro 💀" },
+      { user: "NPC_Bot", color: "user-yellow", text: "jajajajajaj broo muerto 😭😭" },
+    ],
+    situation: "Luis acaba de ver esas fotos y está muy incómodo. Tú eres parte del grupo. ¿Qué haces?",
+    options: [
+      { text: "Poner \"😂😂😂\" para no quedar mal con el grupo", correct: false },
+      { text: "Escribir: \"Oye, Luis está incómodo. No está bien burlarse\"", correct: true },
+      { text: "Ignorar el mensaje como si no lo vieras", correct: false },
+    ],
+    feedback_correct: "✅ ¡Correcto! Hablar claro en el grupo es valentía. Callarse o reírse hace que el bullying continúe.",
+    feedback_wrong: "❌ Respuesta incorrecta. Ignorar o reírse hace que Luis siga sintiéndose mal y normaliza las burlas.",
+    meme: { emoji: "👾", text: "No seas NPC.\nPiensa antes de dar 'like'." }
+  },
+  {
+    level: 1,
+    chat: [
+      { user: "ToxicUser_X", color: "user-red", text: "Ana es tan torpe jajaja, siempre falla en educación física" },
+      { user: "GamerZ", color: "user-purple", text: "oof verdad xd" },
+    ],
+    situation: "Ana te escribe por privado diciéndote que esos comentarios le hacen daño. ¿Qué le dices?",
+    options: [
+      { text: "\"Ignóralos, son bromas, no les hagas caso\"", correct: false },
+      { text: "\"Tienes razón, eso no está bien. ¿Quieres que hablemos con un adulto?\"", correct: true },
+      { text: "\"Jaja sí fue gracioso igual, no lo tomes personal\"", correct: false },
+    ],
+    feedback_correct: "✅ ¡Perfecto! Validar los sentimientos de alguien y ofrecer apoyo real es lo correcto.",
+    feedback_wrong: "❌ Decirle que «no lo tome personal» o reírte minimiza su dolor. Eso no ayuda.",
+    meme: { emoji: "💬", text: "\"Fue solo una broma\"\nno es disculpa válida." }
+  },
+  {
+    level: 1,
+    chat: [
+      { user: "NPC_Bot", color: "user-yellow", text: "¿quién sería el más feo del salón? 👀" },
+      { user: "ShadowByte", color: "user-red", text: "jaja fácil, Carlos jajajaja" },
+      { user: "Varios...", color: "user-purple", text: "empiezan a escribir nombres..." },
+    ],
+    situation: "Están convirtiendo el chat en un concurso de burlas. ¿Qué haces tú?",
+    options: [
+      { text: "Participar y votar para no quedar fuera", correct: false },
+      { text: "Salir del chat sin decir nada", correct: false },
+      { text: "Escribir: \"Esto ya es bullying, voy a salir del chat si siguen\"", correct: true },
+    ],
+    feedback_correct: "✅ ¡Excelente! Establecer un límite claro es poderoso. Aunque no te burles, participar en silencio también valida el comportamiento.",
+    feedback_wrong: "❌ Participar o ignorar hace que el bullying continúe. Marcar el límite con palabras importa.",
+    meme: { emoji: "🚫", text: "No participar no es suficiente.\nHabla claro." }
+  },
+  {
+    level: 1,
+    chat: [
+      { user: "PixelGirl99", color: "user-pink", text: "le mandé el chisme a todo el grupo jaja" },
+      { user: "GamerZ", color: "user-purple", text: "nooo 😭 qué heavy" },
+    ],
+    situation: "El \"chisme\" es información personal privada de un compañero. Ya se está difundiendo. ¿Qué haces?",
+    options: [
+      { text: "Reenviarlo a tus amigos cercanos porque es muy bueno", correct: false },
+      { text: "No reenviarlo y avisar al compañero afectado", correct: true },
+      { text: "Guardarlo pero no enviarlo a nadie más", correct: false },
+    ],
+    feedback_correct: "✅ ¡Correcto! No reenviar corta la cadena. Avisar al afectado le da control sobre su propia información.",
+    feedback_wrong: "❌ Aunque no lo reenvíes, no avisar al afectado deja que el daño continúe sin que él pueda hacer algo.",
+    meme: { emoji: "📤", text: "Antes de reenviar:\n¿le haría daño a alguien?" }
+  },
+  {
+    level: 1,
+    chat: [
+      { user: "ToxicUser_X", color: "user-red", text: "Diego es un nerd aburrido, nadie lo quiere en el grupo 💀" },
+      { user: "NPC_Bot", color: "user-yellow", text: "verdad xd" },
+      { user: "Diego", color: "user-cyan", text: "..." },
+    ],
+    situation: "Diego claramente leyó eso. Está callado. El grupo espera tu reacción. ¿Qué escribes?",
+    options: [
+      { text: "\"Jaja sí pero bueno\" para no crear drama", correct: false },
+      { text: "\"Eso estuvo feo, Diego es parte del grupo igual que todos\"", correct: true },
+      { text: "Mandar un meme para cambiar el tema", correct: false },
+    ],
+    feedback_correct: "✅ ¡Muy bien! Defensa pública en el mismo espacio donde ocurrió el daño. Eso es ser un aliado real.",
+    feedback_wrong: "❌ Cambiar el tema o reírte deja a Diego solo. Una sola voz en su defensa puede cambiar todo.",
+    meme: { emoji: "🛡️", text: "Ser aliado significa\nhablar cuando otros no pueden." }
+  },
+
+  // NIVEL 2 — Redes Sociales (5 preguntas)
+  {
+    level: 2,
+    chat: [
+      { user: "@trollaccount", color: "user-red", text: "miren la foto de @Sofia_real en la playa jajaja" },
+      { user: "@user839", color: "user-yellow", text: "sin permiso? ese es su cuerpo wey" },
+      { user: "@trollaccount", color: "user-red", text: "relax es pública ig" },
+    ],
+    situation: "Alguien publicó una foto de Sofía sin su permiso con comentarios ofensivos. ¿Qué haces?",
+    options: [
+      { text: "Darle like a la publicación original sin comentar", correct: false },
+      { text: "Reportar la publicación y avisar a Sofía", correct: true },
+      { text: "Comentar que la foto no está tan mal para defenderla", correct: false },
+    ],
+    feedback_correct: "✅ ¡Exacto! Reportar + avisar a la persona afectada es la respuesta correcta. No interactúes con el contenido dañino.",
+    feedback_wrong: "❌ Dar like o comentar amplifica el alcance del post. Reportar y avisar al afectado es lo correcto.",
+    meme: { emoji: "📸", text: "Publicar fotos sin permiso\n= violación de privacidad." }
+  },
+  {
+    level: 2,
+    chat: [
+      { user: "SeguidorX", color: "user-purple", text: "¿viste los comentarios en la foto de Marco? está llorando jaja" },
+      { user: "Tú", color: "user-pink", text: "qué pasó?" },
+      { user: "SeguidorX", color: "user-purple", text: "todos le dicen que es feo y que se borre de internet" },
+    ],
+    situation: "Entras al perfil de Marco y ves cientos de comentarios crueles. Él respondió pidiendo que paren. ¿Qué haces?",
+    options: [
+      { text: "Leer los comentarios sin hacer nada", correct: false },
+      { text: "Comentar algo gracioso para aligerar el ambiente", correct: false },
+      { text: "Reportar varios comentarios y escribirle a Marco en privado para apoyarlo", correct: true },
+    ],
+    feedback_correct: "✅ ¡Perfecto! El apoyo privado + reportar es más valioso que cualquier comentario público. Reduce el ruido y da apoyo real.",
+    feedback_wrong: "❌ No hacer nada o bromear en público no ayuda a Marco y puede empeorar la situación.",
+    meme: { emoji: "💌", text: "Un mensaje de apoyo privado\nvale más que 100 likes." }
+  },
+  {
+    level: 2,
+    chat: [
+      { user: "ADMIN_FAKE", color: "user-red", text: "⚠️ Tu cuenta será bloqueada. Responde con tu contraseña para verificar" },
+    ],
+    situation: "Recibes ese mensaje en MemeNet. Parece urgente y usa el logo oficial. ¿Qué haces?",
+    options: [
+      { text: "Responder con tu contraseña rápido para no perder la cuenta", correct: false },
+      { text: "Ignorarlo y borrarlo", correct: false },
+      { text: "No responder, reportarlo como phishing y avisar a un adulto", correct: true },
+    ],
+    feedback_correct: "✅ ¡Correcto! Las plataformas reales NUNCA piden contraseñas por mensaje. Es phishing. Reportar + avisar es lo correcto.",
+    feedback_wrong: "❌ Ninguna plataforma legítima pide contraseñas por mensaje. Borrarlo sin reportar deja a otros en peligro.",
+    meme: { emoji: "🎣", text: "Phishing = cebo digital.\nNunca compartas tu contraseña." }
+  },
+  {
+    level: 2,
+    chat: [
+      { user: "GrupoEstudio", color: "user-cyan", text: "alguien tiene las respuestas del examen? jaja" },
+      { user: "TopUser22", color: "user-yellow", text: "yo tengo pero las vendo jeje" },
+      { user: "NPC_Bot", color: "user-yellow", text: "manden al grupo completo" },
+    ],
+    situation: "Te ofrecen las respuestas del examen gratis si las compartes después. Parece fácil. ¿Qué haces?",
+    options: [
+      { text: "Aceptar, total nadie va a saber", correct: false },
+      { text: "No participar y en privado decirle a alguien de confianza que esto pasa", correct: true },
+      { text: "Ignorarlo completamente y seguir estudiando", correct: false },
+    ],
+    feedback_correct: "✅ ¡Bien! No participar Y avisar evita que otros compañeros caigan también. Hacer solo silencio no resuelve nada.",
+    feedback_wrong: "❌ Aceptar te mete en problemas. Solo ignorar no protege a otros compañeros que pueden caer en la trampa.",
+    meme: { emoji: "📋", text: "Trampa fácil =\nconsequencias difíciles." }
+  },
+  {
+    level: 2,
+    chat: [
+      { user: "@CuentaRara123", color: "user-red", text: "te he estado viendo en el colegio, eres muy bonita/o 👀" },
+      { user: "Tú", color: "user-pink", text: "...quién eres?" },
+      { user: "@CuentaRara123", color: "user-red", text: "alguien que sabe dónde vives 😉" },
+    ],
+    situation: "Una cuenta desconocida te envía ese mensaje. Dice saber dónde vives. ¿Qué haces?",
+    options: [
+      { text: "Responder para saber quién es", correct: false },
+      { text: "Bloquearlo pero no decirle a nadie", correct: false },
+      { text: "No responder, bloquear, guardar capturas y contarle a un adulto de confianza AHORA", correct: true },
+    ],
+    feedback_correct: "✅ ¡MUY IMPORTANTE! Esto es una amenaza potencial. Guardar evidencia y avisar a un adulto es urgente y correcto.",
+    feedback_wrong: "❌ Este tipo de mensajes son peligrosos. Bloquearlo sin avisar a un adulto puede dejarte en riesgo. Siempre cuéntale a alguien.",
+    meme: { emoji: "🚨", text: "Amenazas online = amenazas reales.\nCuéntaselo a un adulto YA." }
+  },
+
+  // NIVEL 3 — Mundo Troll (5 preguntas)
+  {
+    level: 3,
+    chat: [
+      { user: "TROLL.EXE", color: "user-red", text: "🔴 MISIÓN: Difundir este meme de Valeria. Si no lo haces, serás el siguiente" },
+      { user: "NPC_1", color: "user-yellow", text: "yo ya lo mandé jaja" },
+      { user: "NPC_2", color: "user-purple", text: "dale hazlo o te quedas out del grupo" },
+    ],
+    situation: "Te presionan para difundir un meme humillante de Valeria bajo amenaza. ¿Qué haces?",
+    options: [
+      { text: "Mandarlo solo a un par de amigos para no perder el grupo", correct: false },
+      { text: "No mandarlo, salir del grupo y contarle a Valeria o a un adulto", correct: true },
+      { text: "Guardar el meme pero no mandarlo a nadie", correct: false },
+    ],
+    feedback_correct: "✅ ¡Correcto! La presión del grupo es la trampa más difícil. Ceder «solo un poco» también es participar. Negarse y avisar es lo correcto.",
+    feedback_wrong: "❌ Ceder «solo un poco» te convierte en parte del bullying. Un grupo que te amenaza no es un grupo sano.",
+    meme: { emoji: "🤖", text: "Los NPC hacen lo que\nel grupo dice.\nTÚ eres diferente." }
+  },
+  {
+    level: 3,
+    chat: [
+      { user: "@FakePerfil_Miguel", color: "user-red", text: "hola soy miguel_real, agrégame aquí" },
+      { user: "Tú", color: "user-pink", text: "miguel ya tienes cuenta?" },
+      { user: "@FakePerfil_Miguel", color: "user-red", text: "sí esta es la nueva, la otra la hackearon" },
+    ],
+    situation: "No estás seguro/a si es realmente tu amigo Miguel. ¿Qué haces antes de aceptar o compartir algo?",
+    options: [
+      { text: "Aceptarlo y contarle lo que te pide, parece ser él", correct: false },
+      { text: "Verificar contactándolo por otro medio (llamada, en persona) antes de aceptar", correct: true },
+      { text: "Ignorar el perfil sin avisar a nadie", correct: false },
+    ],
+    feedback_correct: "✅ ¡Excelente! Las fake accounts imitan a conocidos para obtener info personal. Siempre verifica por otro canal antes de confiar.",
+    feedback_wrong: "❌ Las cuentas falsas se hacen pasar por conocidos. Verificar por otro medio es el único paso seguro.",
+    meme: { emoji: "👤", text: "Fake account ≠ tu amigo.\nVerifica antes de confiar." }
+  },
+  {
+    level: 3,
+    chat: [
+      { user: "TROLL.EXE", color: "user-red", text: "🔴 ATAQUE COORDINADO: todos insulten a @Lucas al mismo tiempo. ¡Es broma, solo diversión!" },
+      { user: "NPC_Bot", color: "user-yellow", text: "jaja vamos todos, es para reírnos" },
+      { user: "GrupoTroll", color: "user-purple", text: "en 3, 2, 1..." },
+    ],
+    situation: "Te invitan a un «ataque coordinado de bromas» contra Lucas. Dicen que él también se reirá. ¿Qué haces?",
+    options: [
+      { text: "Participar, si él se ríe no hay problema", correct: false },
+      { text: "No participar y reportar el grupo donde se organizó el ataque", correct: true },
+      { text: "Avisar a Lucas que se prepare porque viene un ataque", correct: false },
+    ],
+    feedback_correct: "✅ ¡Correcto! Un ataque coordinado es cyberbullying aunque lo llamen broma. Reportar el grupo que lo organiza es la acción más efectiva.",
+    feedback_wrong: "❌ Los ataques coordinados causan daño real aunque sean «de broma». Participar o solo avisar no detiene el problema.",
+    meme: { emoji: "💣", text: "Ataque «de broma»\n= bullying en grupo.\nNo hay excusa." }
+  },
+  {
+    level: 3,
+    chat: [
+      { user: "TROLL.EXE", color: "user-red", text: "🔴 VIRAL: Este meme de Carmen tiene 10,000 RTs. ¿Lo compartes para más fama?" },
+      { user: "NPC_1", color: "user-yellow", text: "yo ya tengo 500 likes por compartirlo jaja" },
+      { user: "NPC_2", color: "user-purple", text: "dale, si ya es viral qué diferencia hace uno más" },
+    ],
+    situation: "El meme de Carmen ya es viral y humillante. Te dicen que tu voto «no cambia nada». ¿Qué piensas?",
+    options: [
+      { text: "Compartirlo, ya es viral, no hace diferencia", correct: false },
+      { text: "No compartirlo, reportarlo y no interactuar con él de ninguna forma", correct: true },
+      { text: "Darle like pero no compartirlo", correct: false },
+    ],
+    feedback_correct: "✅ ¡Exacto! \"Ya es viral\" NO justifica participar. Cada interacción amplifica el daño. No compartir + reportar siempre importa.",
+    feedback_wrong: "❌ Cada like y share amplifica el daño aunque sea viral. No interactuar corta tu parte en la cadena de daño.",
+    meme: { emoji: "📊", text: "Viral no significa correcto.\nNo alimentes el algoritmo del odio." }
+  },
+  {
+    level: 3,
+    chat: [
+      { user: "TROLL.EXE", color: "user-red", text: "🔴 VIRUS PROPAGADO AL 90%... solo un jugador se resiste..." },
+      { user: "Mod_Guardian", color: "user-cyan", text: "¡TÚ puedes detenerlo! Recuerda lo que aprendiste." },
+      { user: "TROLL.EXE", color: "user-red", text: "únete o te destruyo a ti también, NPC." },
+    ],
+    situation: "TROLL.EXE te da un ultimátum: únete o serás el siguiente objetivo. Es la decisión final. ¿Qué eliges?",
+    options: [
+      { text: "Ceder para protegerte y unirte al virus", correct: false },
+      { text: "No ceder, reportar, bloquear y pedir ayuda a un adulto de confianza", correct: true },
+      { text: "Negociar con TROLL.EXE para que te deje en paz", correct: false },
+    ],
+    feedback_correct: "🎉 ¡VICTORIA! ¡Derrotaste a TROLL.EXE! No ceder ante amenazas y pedir ayuda es siempre la decisión correcta.",
+    feedback_wrong: "❌ Ceder o negociar con el bullying nunca funciona. La única respuesta correcta es no ceder y buscar ayuda.",
+    meme: { emoji: "🏆", text: "Reportado + Bloqueado.\nTROLL.EXE eliminado." }
+  }
+];
+
+// ═══════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════
+
+let state = {
+  lives: 3,
+  score: 0,
+  currentLevel: 1,
+  currentQ: 0, // index within current level questions
+  answered: false,
+  allQuestions: [],
+  levelQuestions: []
+};
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+
+function generateStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: ${Math.random()*100}%;
+      animation-delay: ${Math.random()*3}s;
+      animation-duration: ${1.5 + Math.random()*2}s;
+      opacity: ${0.1 + Math.random()*0.5};
+    `;
+    c.appendChild(s);
+  }
+}
+
+generateStars();
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// LIVES
+// ═══════════════════════════════════════════════
+
+function renderLives(containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= state.lives ? ' lost' : '');
+    h.textContent = '❤️';
+    c.appendChild(h);
+  }
+}
+
+function updateHUD() {
+  renderLives('lives-q');
+  renderLives('lives-level');
+  const sq = document.getElementById('score-q');
+  if (sq) sq.textContent = 'SCORE: ' + state.score;
+  const sl = document.getElementById('score-level');
+  if (sl) sl.textContent = 'SCORE: ' + state.score;
+  const lb = document.getElementById('level-badge-q');
+  if (lb) lb.textContent = 'NIVEL ' + state.currentLevel;
+}
+
+// ═══════════════════════════════════════════════
+// GAME FLOW
+// ═══════════════════════════════════════════════
+
+function startGame() {
+  state = { lives: 3, score: 0, currentLevel: 1, currentQ: 0, answered: false };
+  state.allQuestions = [...QUESTIONS];
+  showLevelIntro(1);
+}
+
+function showLevelIntro(levelId) {
+  state.currentLevel = levelId;
+  state.currentQ = 0;
+  state.levelQuestions = state.allQuestions.filter(q => q.level === levelId);
+
+  const lvl = LEVELS[levelId - 1];
+  document.getElementById('level-tag').textContent = lvl.tag;
+  document.getElementById('level-title-text').textContent = lvl.name;
+  document.getElementById('level-desc-text').textContent = lvl.desc;
+  document.getElementById('level-emoji').textContent = lvl.emoji;
+  document.getElementById('level-tip').textContent = lvl.tip;
+
+  updateHUD();
+  showScreen('level');
+}
+
+function startLevel() {
+  loadQuestion();
+  showScreen('question');
+}
+
+function loadQuestion() {
+  const q = state.levelQuestions[state.currentQ];
+  if (!q) return;
+
+  state.answered = false;
+
+  // Progress
+  const totalLevelQ = state.levelQuestions.length;
+  const pct = (state.currentQ / totalLevelQ) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // Counter
+  document.getElementById('q-counter').textContent =
+    `Pregunta ${state.currentQ + 1}/${totalLevelQ} — Nivel ${state.currentLevel}`;
+
+  // Chat
+  const chat = document.getElementById('chat-display');
+  chat.innerHTML = '';
+  q.chat.forEach((msg, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'chat-msg';
+      div.innerHTML = `<span class="chat-user ${msg.color}">${msg.user}</span><span class="chat-text">${msg.text}</span>`;
+      chat.appendChild(div);
+    }, i * 200);
+  });
+
+  // Situation
+  document.getElementById('situation-text').textContent = q.situation;
+
+  // Options
+  const opts = document.getElementById('options-container');
+  opts.innerHTML = '';
+  const letters = ['A', 'B', 'C'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick = () => selectOption(i);
+    opts.appendChild(btn);
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  fb.textContent = '';
+
+  // Next btn
+  document.getElementById('next-btn').style.display = 'none';
+
+  updateHUD();
+}
+
+function selectOption(idx) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.levelQuestions[state.currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const chosen = q.options[idx];
+  const fb = document.getElementById('feedback-box');
+
+  btns.forEach((btn, i) => {
+    if (q.options[i].correct) btn.classList.add('correct');
+  });
+
+  if (chosen.correct) {
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct-fb show';
+    fb.textContent = q.feedback_correct;
+    state.score += 100;
+    showMeme(q.meme.emoji, q.meme.text);
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback-box wrong-fb show';
+    fb.textContent = q.feedback_wrong;
+    state.lives--;
+    updateHUD();
+    renderLives('lives-q');
+
+    if (state.lives <= 0) {
+      setTimeout(() => showScreen('gameover'), 1800);
+      return;
+    }
+    showMeme('💀', '"Eso no fue meme, fue bullying."');
+  }
+
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+
+  if (state.currentQ >= state.levelQuestions.length) {
+    // Level complete
+    if (state.currentLevel < 3) {
+      setTimeout(() => showLevelIntro(state.currentLevel + 1), 300);
+    } else {
+      showWin();
+    }
+    return;
+  }
+
+  loadQuestion();
+}
+
+function showWin() {
+  document.getElementById('progress-bar').style.width = '100%';
+
+  const stars = state.lives === 3 ? '⭐⭐⭐' : state.lives === 2 ? '⭐⭐' : '⭐';
+  const rank = state.score >= 1300 ? 'ANTI-TROLL MÁXIMO' : state.score >= 900 ? 'HÉROE DE INTERNET' : 'DEFENSOR DIGITAL';
+
+  document.getElementById('final-score-display').innerHTML = `
+    PUNTUACIÓN FINAL: ${state.score}<br>
+    VIDAS RESTANTES: ${stars}<br>
+    RANGO: ${rank}<br><br>
+    ✔ 15 situaciones enfrentadas<br>
+    ✔ TROLL.EXE eliminado<br>
+    ✔ MemeNet está a salvo
+  `;
+
+  showScreen('win');
+}
+
+function resetGame() {
+  showScreen('title');
+}
+
+// Meme popup
+function showMeme(emoji, text) {
+  document.getElementById('memeEmoji').textContent = emoji;
+  document.getElementById('memeText').textContent = text;
+  document.getElementById('memePopup').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeMeme() {
+  document.getElementById('memePopup').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+</script>
+</body>
+</html>
